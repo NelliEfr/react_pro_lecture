@@ -1,18 +1,22 @@
 import { UserCard } from "entities/user/ui/UserCard";
-import { User } from "entities/user/model/types";
 import styles from "./UsersList.module.css";
+import { useUsers } from "../model/useUsers";
+import UsersFilter from "features/usersFilter/usersFilter";
 
-type Props = {
-  users: User[];
-  action: (id: number) => void;
-};
 
-export default function UsersList({ users, action }: Props) {
+export default function UsersList() {
+  const { users, count, setFilter, deleteUser } = useUsers();
+
   return (
-    <div className={styles.users}>
-      {users.map(user => (
-        <UserCard key={user.id} user={user} action={action} />
-      ))}
+    <div>
+        <UsersFilter setFilter={setFilter} />
+        <div className={styles.users}>
+        {users.map(user => (
+          <UserCard key={user.id} user={user} action={deleteUser} />
+        ))}
+      </div>
+      <p>Total users: {count}</p>
     </div>
+    
   );
 }
