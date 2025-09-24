@@ -8,7 +8,7 @@ type Props = {
     action: (id: number) => void;
   };
   
-  export function UserCard({ user, action }: Props) {
+  function UserCardComponent({ user, action }: Props) {
     return (
       <div className={styles.card}>
         <p>{user.name}</p> 
@@ -19,3 +19,6 @@ type Props = {
       </div>
     );
   }
+
+
+  export const UserCard = React.memo(UserCardComponent);

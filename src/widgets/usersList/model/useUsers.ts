@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { User } from "entities/user/model/types";
 
 const initialUsers: User[] = [
@@ -12,13 +12,18 @@ export function useUsers() {
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [filter, setFilter] = useState("");
 
-  const deleteUser = (id: number) => {
-    setUsers(users.filter(user => user.id !== id));
-  };
+  const deleteUser = useCallback((id: number) => {
+    setUsers(prev => prev.filter(user => user.id !== id));
+  }, []);
+  
 
-  const filteredUsers = users.filter(user =>
-    user.name.toLowerCase().includes(filter.toLowerCase())
-  );
+  const filteredUsers = useMemo(() => {
+      return users.filter(user =>
+      user.name.toLowerCase().includes(filter.toLowerCase())
+    )
+  }, [users, filter]);
+  
+  
 
   return {
     users: filteredUsers,
