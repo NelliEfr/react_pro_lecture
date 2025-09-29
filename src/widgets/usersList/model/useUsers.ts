@@ -1,25 +1,46 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { User } from "entities/user/model/types";
-
-const initialUsers: User[] = [
-  { id: 1, name: "Alice", age: 22 },
-  { id: 2, name: "Bob", age: 30 },
-  { id: 3, name: "Charlie", age: 25 },
-  { id: 4, name: "David", age: 27 },
-];
+import { useDeleteUserMutation, useGetUsersQuery } from "entities/user/api/usersApi";
 
 export function useUsers() {
-  const [users, setUsers] = useState<User[]>(initialUsers);
+  // const [users, setUsers] = useState<User[]>([]);
   const [filter, setFilter] = useState("");
 
-  const deleteUser = useCallback((id: number) => {
-    setUsers(prev => prev.filter(user => user.id !== id));
-  }, []);
-  
+  const { data: users = [], isLoading, error } = useGetUsersQuery();
+  const [ deleteUserMutation ] = useDeleteUserMutation();
 
+//   useEffect(() => {
+//     if (remoteUsers.length > 0 && users.length === 0) {
+//    setUsers(remoteUsers);
+//  }
+// }, [remoteUsers, users.length]);
+
+
+  // const deleteUser = useCallback((id: number) => {
+  //   setUsers(prev => prev.filter(user => user.id !== id));
+  // }, []);
+
+  const deleteUser = useCallback(async (id: number) => {
+    try {
+      const res = await deleteUserMutation(id).unwrap();
+      // res: { id: number, isDeleted: boolean, deletedOn?: string }
+      console.groupCollapsed(`[DELETE] users/${id}`);
+      console.log("Ответ сервера:", res);
+      if (res.isDeleted) {
+        console.log("Удаление симулировано. Время:", res.deletedOn);
+      } else {
+        console.warn("⚠️ Сервер не подтвердил isDeleted=true");
+      }
+      console.groupEnd();
+    } catch (e) {
+      console.error("Failed to delete user", e);
+    }
+  }, [deleteUserMutation]);
+  
+  
   const filteredUsers = useMemo(() => {
       return users.filter(user =>
-      user.name.toLowerCase().includes(filter.toLowerCase())
+      user.firstName.toLowerCase().includes(filter.toLowerCase())
     )
   }, [users, filter]);
   

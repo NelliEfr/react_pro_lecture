@@ -11,7 +11,7 @@ type Props = {
   function UserCardComponent({ user, action }: Props) {
     return (
       <div className={styles.card}>
-        <p>{user.name}</p> 
+        <p>{user.firstName}</p> 
         <p>{user.age} y.o.</p>
         <Button onClick={() => action(user.id)} color="danger">
             Delete
